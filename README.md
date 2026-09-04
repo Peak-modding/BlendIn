@@ -1,174 +1,144 @@
 # BlendIn
 
-![BOMBOCLAT](icon.png)
-
 **Forge 1.21.1 compatibility layer for Fabric's maintained Sponge Mixin fork.**
 
-BlendIn lets Forge 1.21.1 projects use the maintained Fabric Sponge Mixin fork while keeping Forge's normal ModLauncher environment.
+BlendIn lets Forge 1.21.1 mods use Fabric's maintained Mixin implementation without leaving Forge's normal ModLauncher environment.
 
-## What is BlendIn?
-
-BlendIn is a Forge 1.21.1 mod and ModLauncher transformation service that integrates Fabric's maintained Mixin implementation into Forge.
-
-It handles the cursed runtime plumbing so developers don't have to.
+It handles the cursed runtime plumbing so you don't have to.
 
 ```text
-Forge 1.21.1
-      │
-      ▼
-  ModLauncher
-      │
-      ▼
-    BlendIn
-      │
-      ├── replaces the Mixin launch plugin
-      ├── provides Fabric Sponge Mixin
-      └── integrates it with Forge's secure module system
+Forge
+  │
+ModLauncher
+  │
+BlendIn
+  ├─ replaces Forge's Mixin launch plugin
+  ├─ provides Fabric Sponge Mixin
+  └─ deals with the secure module system
 ```
 
 ## For developers
 
-If your project needs Fabric Mixin's APIs or annotations, use the Fabric Mixin fork as a compile-time-only dependency:
+Add Fabric Mixin as `compileOnly`, then add BlendIn:
 
 ```gradle
 repositories {
-    mavenCentral() //for fabric's mixin fork
-    maven{ url "https://peaksuperior885.github.io/peaks_maven/files/" } //for blendin
+    mavenCentral()
+    maven { url "https://peaksuperior885.github.io/peaks_maven/files/" }
 }
-```
 
-```gradle
 dependencies {
     compileOnly "net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7"
-
     implementation "com.peak885:blendin:1.0.0-forge-1.21.1"
 }
 ```
 
-# if you want to get it from a different source then jitpack exists
+Don't like Peak Maven? **JitPack exists, I guess.**
 
 ```gradle
 repositories {
-    mavenCentral() //for fabric's mixin fork
-    maven { url 'https://jitpack.io' } //for blendin
+    mavenCentral()
+    maven { url "https://jitpack.io" }
 }
-```
 
-```gradle
 dependencies {
     compileOnly "net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7"
-
-    implementation 'com.github.peaksuperior885:BlendIn:Forge-1.21.1-V1.0.0'
+    implementation "com.github.peaksuperior885:BlendIn:Forge-1.21.1-V1.0.0"
 }
 ```
 
-`compileOnly` is intentional. Your mod should not package another copy of Mixin. BlendIn provides the runtime implementation and handles the Forge/ModLauncher integration.
+`compileOnly` is intentional. Your mod shouldn't ship another copy of Mixin. BlendIn handles the runtime side.
 
-## Supported environment
+## Supported
 
 | Component | Version |
-| --- | --- |
+|---|---|
 | Minecraft | 1.21.1 |
 | Forge | 52.x |
 | Java | 21 |
 | Fabric Sponge Mixin | 0.17.4 + Mixin 0.8.7 |
 
-BlendIn is currently intended specifically for Forge 1.21.1.
+Currently intended for **Forge 1.21.1**.
 
 ## How it works
 
-During ModLauncher startup, BlendIn registers its transformation service and replaces the existing Mixin module with the bundled Fabric Mixin implementation.
+During ModLauncher startup, BlendIn replaces Forge's Mixin launch plugin with the bundled Fabric Mixin implementation and integrates it with Forge's secure module system.
 
-It also integrates the replacement module with Forge's secure module/class-loader system and handles package signer state when necessary.
+It also handles the package signer nonsense required to make the JVM accept the replacement.
 
-In other words:
+> **You write the mod. BlendIn deals with the JVM wizardry.**
 
-> **You write the mod — BlendIn deals with the JVM wizardry.**
-
-And yes, the JVM wizardry was significantly more annoying than expected.
+And yes, it was a massive pain in the ass.
 
 ## Status
 
-BlendIn is currently on Release stage 😊.
+**Release** 😊
 
-The project has successfully demonstrated:
+BlendIn has successfully demonstrated:
 
 - ModLauncher transformation-service registration
-- Replacement of Forge's Mixin launch-plugin implementation
+- Forge Mixin launch-plugin replacement
 - Fabric Mixin 0.8.7 initialization
-- Injection of the Fabric Mixin module into Forge's secure module system
-- Handling of package signer information during Mixin replacement
-- Loading Fabric Mixin directly from the bundled JAR
+- Secure module-system integration
+- Package signer handling
+- Loading Mixin directly from the bundled JAR
 
-Real-world mod and Mixin compatibility testing is still recommended before using BlendIn in a large production environment.
+Real-world compatibility testing is still recommended.
 
 ## Credits
 
-BlendIn uses:
-
-**Fabric Sponge Mixin**
+BlendIn uses **Fabric Sponge Mixin**:
 
 `net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7`
 
-Parts of BlendIn's runtime integration were adapted from **MixinTransmogrifier** by Sinytra and its contributors.
+Parts of the runtime integration were adapted from **MixinTransmogrifier** by Sinytra and its contributors.
 
-Please see the relevant upstream [project](https://github.com/sinytra/mixintransmogrifier) and [licenses](https://github.com/Sinytra/MixinTransmogrifier/blob/agentful/LICENSE.txt) for attribution and licensing information.
+See the upstream [project](https://github.com/Sinytra/MixinTransmogrifier) and [license](https://github.com/Sinytra/MixinTransmogrifier/blob/agentful/LICENSE.txt) for attribution and licensing.
 
 ## License
 
-BlendIn is licensed under **PGCL-1.0 — Peak's General Cave License v1.0**.
+**PGCL-1.0 — Peak's General Cave License v1.0**
 
-See [LICENSE.txt](LICENSE.txt) for the complete license.
+See [LICENSE.txt](LICENSE.txt).
 
 > 🗿 The Rock has veto power.
 
 ## Contributing
 
-Found a problem or compatibility issue?
+Found a bug? Open an issue with:
 
-Open an issue with:
-
-- Minecraft version
-- Forge version
+- Minecraft + Forge versions
 - BlendIn version
 - Java version
 - Relevant mods
 - Full error log
 
-Please include enough information to reproduce the issue.
-
-If the public API doesn't provide what you need, open an issue before reaching for ASM.
+And please don't reach for ASM before opening an issue.
 
 **Seriously.**
 
----
+## Why?
 
-## Why does this exist?
+Forge's bundled Mixin implementation wasn't giving us what we needed, while Fabric's maintained fork had the functionality we wanted.
 
-Forge's Mixin implementation is no longer where BlendIn needs it to be, while Fabric's maintained Sponge Mixin fork provides functionality that Forge's bundled implementation does not.
-
-So naturally, the completely reasonable solution was to replace Mixin during ModLauncher startup, integrate a different Mixin module into Forge's secure module system, deal with JVM package signer state, and somehow make the whole thing work.
+So obviously the reasonable solution was to replace Mixin during ModLauncher startup, inject another module into Forge's secure module system, fight JVM package signers, and hope nothing explodes.
 
 It works.
 
-We aren't going to question it.
+We aren't questioning it.
 
 ### The important questions
 
-**Does it work?**
-
+**Does it work?**  
 Yes.
 
-**Should it exist?**
-
+**Should it exist?**  
 Probably.
 
-**Was it a massive pain in the ass?**
-
+**Was it a massive pain in the ass?**  
 Absolutely.
 
-**Would we do it again?**
-
+**Would we do it again?**  
 ...probably.
 
 🪨 **Approved by The Rock.**
