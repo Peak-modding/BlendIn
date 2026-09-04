@@ -45,6 +45,23 @@ dependencies {
 }
 ```
 
+# if you want to get it from a different source then jitpack exists
+
+```gradle
+repositories {
+    mavenCentral() //for fabric's mixin fork
+    maven { url 'https://jitpack.io' } //for blendin
+}
+```
+
+```gradle
+dependencies {
+    compileOnly "net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7"
+
+    implementation 'com.github.peaksuperior885:BlendIn:Forge-1.21.1-V1.0.0'
+}
+```
+
 `compileOnly` is intentional. Your mod should not package another copy of Mixin. BlendIn provides the runtime implementation and handles the Forge/ModLauncher integration.
 
 ## Supported environment
