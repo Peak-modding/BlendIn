@@ -444,44 +444,29 @@ public class BlendInTransformationService implements ITransformationService {
         );
     }
 
-    private static Path extractFabricMixin()
-            throws Exception {
+    private static Path extractFabricMixin() throws Exception {
+        String jarName = "sponge-mixin-0.17.4+mixin.0.8.7.jar";
 
+        Path cacheDir = Path.of("config", "blendin", "cache");
 
-        Path output =
-                Files.createTempFile(
-                        "fabric-mixin",
-                        ".jar"
-                );
+        Files.createDirectories(cacheDir);
+        Path output = cacheDir.resolve(jarName);
 
-
-        try(InputStream input =
-                    BlendIn.class
-                            .getClassLoader()
-                            .getResourceAsStream(
-                                    "META-INF/jarjar/sponge-mixin-0.17.4+mixin.0.8.7.jar"
-                            )) {
-
-
-            if(input == null) {
-
-                throw new IllegalStateException(
-                        "Fabric Mixin jar missing from JarJar"
-                );
-
+        byte[] bytes;
+        try (InputStream input = BlendIn.class
+                .getClassLoader()
+                .getResourceAsStream("META-INF/jarjar/" + jarName)) {
+            if (input == null) {
+                throw new IllegalStateException("Fabric Mixin jar missing from JarJar");
             }
-
-
-            Files.copy(
-                    input,
-                    output,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
-
+            bytes = input.readAllBytes();
         }
 
+        // Only write if missing or size changed (avoids rewriting on every launch)
+        if (!Files.exists(output) || Files.size(output) != bytes.length) {
+            Files.write(output, bytes);
+        }
 
         return output;
-
     }
 }
